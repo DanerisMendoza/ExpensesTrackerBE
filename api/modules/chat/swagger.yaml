@@ -1,0 +1,47 @@
+paths:
+  /chat:
+    post:
+      tags:
+        - Chat
+      summary: Talk to the AI assistant to add, update, delete or look up your expenses
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                messages:
+                  type: array
+                  description: Conversation so far, ending with the user's latest message
+                  items:
+                    type: object
+                    properties:
+                      role:
+                        type: string
+                        enum: [user, model]
+                      text:
+                        type: string
+              example:
+                messages:
+                  - role: user
+                    text: Add coffee 150 yesterday
+      responses:
+        '200':
+          description: Assistant reply
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reply:
+                    type: string
+                  changed:
+                    type: boolean
+                    description: True if any expense was added, updated or deleted
+        '429':
+          description: Free Gemini rate limit reached
+        '503':
+          description: GEMINI_API_KEY not configured

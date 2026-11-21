@@ -1,15 +1,18 @@
 // config
+require('dotenv').config();
 const express = require("express");
 const bodyParser = require("body-parser");
 const cors = require("cors");
 const app = express();
 const PORT = process.env.PORT || 3000;
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
+import connectDB from './utils/db';
 
 // modules route
 import userRoute from './modules/user'
 import expensesRoute from './modules/expenses'
 import analyticsRoute from './modules/analytics'
+import chatRoute from './modules/chat'
 
 // swagger config
 import swaggerUi from 'swagger-ui-express';
@@ -40,12 +43,25 @@ app.get('/', (req: Request, res: Response) => {
 
 // API Route
 const router = express.Router();
+// make sure MongoDB is connected before handling any API request
+router.use(async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err: any) {
+    res.status(503).json({ message: 'Database unavailable', error: err.message });
+  }
+});
 router.use(userRoute);
 router.use(expensesRoute);
 router.use(analyticsRoute);
+router.use(chatRoute);
 app.use('/api', router);
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
   console.log(`http://localhost:${PORT}`);
+  connectDB().catch(() => {}); // connect eagerly so problems show up at startup
 });
+
+export default app;

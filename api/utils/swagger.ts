@@ -35,6 +35,7 @@ const loadSwaggerFiles = (): SwaggerDocument => {
     path.join(modulesDir, 'user', 'swagger.yaml'),
     path.join(modulesDir, 'analytics', 'swagger.yaml'),
     path.join(modulesDir, 'expenses', 'swagger.yaml'),
+    path.join(modulesDir, 'chat', 'swagger.yaml'),
   ];
   const swaggerDocs: SwaggerDocument[] = []; 
   swaggerPaths.forEach((swaggerPath) => {

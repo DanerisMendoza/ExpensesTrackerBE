@@ -45,6 +45,8 @@
     "@api/*": "./api/*"
   },
   "dependencies": {
-    "@faker-js/faker": "^9.3.0"
+    "@faker-js/faker": "^9.3.0",
+    "@types/nodemailer": "^8.0.2",
+    "nodemailer": "^7.0.13"
   }
 }

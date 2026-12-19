@@ -354,3 +354,58 @@ paths:
                     message:
                       type: string
                       example: Server Error
+  /forgotPassword:
+    post:
+      tags:
+        - Auth
+      summary: Email a 6-digit password reset code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - login
+              properties:
+                login:
+                  type: string
+                  description: Username or email of the account.
+                  example: admin
+      responses:
+        '200':
+          description: Same answer whether or not the account exists
+        '429':
+          description: A code was sent less than a minute ago
+        '503':
+          description: SMTP is not set up on the server
+  /resetPassword:
+    post:
+      tags:
+        - Auth
+      summary: Set a new password with the emailed code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - login
+                - code
+                - newPassword
+              properties:
+                login:
+                  type: string
+                  example: admin
+                code:
+                  type: string
+                  example: '123456'
+                newPassword:
+                  type: string
+                  example: newPassword123
+      responses:
+        '200':
+          description: Password changed (returns the username)
+        '400':
+          description: Wrong or expired code, or password too short

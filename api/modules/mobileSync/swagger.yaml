@@ -1,0 +1,120 @@
+paths:
+  /mobileSync/me/status:
+    get:
+      tags:
+        - Mobile sync
+      summary: Which version of the user's mobile data the cloud has (without the data).
+      responses:
+        "200":
+          description: version 0 means nothing has been uploaded yet.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  version:
+                    type: integer
+                  schema:
+                    type: integer
+                    nullable: true
+                  device:
+                    type: string
+                    nullable: true
+                  updated_at:
+                    type: string
+                    format: date-time
+                    nullable: true
+        "401":
+          description: Token expired or invalid.
+        "403":
+          description: Token is not provided.
+
+  /mobileSync/me:
+    get:
+      tags:
+        - Mobile sync
+      summary: Download the user's mobile data (cards, placements, payouts, salary, settings).
+      responses:
+        "200":
+          description: The saved snapshot. data is null when nothing has been uploaded yet.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  version:
+                    type: integer
+                  schema:
+                    type: integer
+                    nullable: true
+                  device:
+                    type: string
+                    nullable: true
+                  updated_at:
+                    type: string
+                    format: date-time
+                    nullable: true
+                  data:
+                    type: object
+                    nullable: true
+        "401":
+          description: Token expired or invalid.
+    put:
+      tags:
+        - Mobile sync
+      summary: Upload the phone's data, replacing the saved snapshot.
+      description: >
+        base_version must be the version the phone last synced with. If another device
+        uploaded since then the server answers 409 and keeps its copy; send force true to overwrite.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - schema
+                - data
+              properties:
+                base_version:
+                  type: integer
+                  example: 0
+                schema:
+                  type: integer
+                  example: 6
+                device:
+                  type: string
+                  example: android
+                force:
+                  type: boolean
+                  example: false
+                data:
+                  type: object
+                  properties:
+                    tables:
+                      type: object
+                    settings:
+                      type: object
+                    images:
+                      type: array
+                      items:
+                        type: object
+      responses:
+        "200":
+          description: Saved. Returns the new version.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  version:
+                    type: integer
+                  updated_at:
+                    type: string
+                    format: date-time
+        "400":
+          description: Missing or invalid data.
+        "409":
+          description: Another device uploaded since base_version. Returns the cloud version.
+        "413":
+          description: Data too large.

@@ -9,6 +9,9 @@ import verifyToken from '@api/utils/auth'
 import { permissionsTypes, userType } from './types';
 import jwt, { JsonWebTokenError, TokenExpiredError } from 'jsonwebtoken';
 import { decodedType } from '@api/utils/types';
+import passwordResetRoute from './passwordReset';
+
+router.use(passwordResetRoute);
 
 router.post('/login', 
     async (req: Request, res: Response) => {
@@ -68,7 +71,10 @@ router.post('/refreshToken', async (req: Request, res: Response) => {
                     'danerisAccessSecretKey',
                     { expiresIn: '15m' }
                 );
-                return res.json({ accessToken, status: 200 });
+                // Also hand out a new refresh token so apps that keep being used stay logged in
+                // (the web app ignores it).
+                const newRefreshToken = jwt.sign({ id: user._id }, 'danerisAccessSecretKey', { expiresIn: '7d' });
+                return res.json({ accessToken, refreshToken: newRefreshToken, status: 200 });
             }
         });
     } catch (error) {
